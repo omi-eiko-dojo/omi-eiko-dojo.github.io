@@ -1,0 +1,715 @@
+/* ==========================================================================
+   近江栄光道場  style.css
+   --------------------------------------------------------------------------
+   ・ふだんの更新（お知らせ・稽古日・料金など）は data.js だけで行います。
+   ・このファイルは「見た目」を決めています。色を変えたいときは、すぐ下の
+     「1. 設定」の値を変えるだけで、サイト全体に反映されます。
+   ・いまの配色：地の色は floralwhite（#fffaf0）、アクセントは紺色（#223a70）。
+   ・外部フォントや外部CSSは読み込んでいません（端末に入っている明朝体・
+     ゴシック体を使うため、表示が速く、費用も発生しません）。
+   ========================================================================== */
+
+/* ---------- 1. 設定（色・書体・余白） ---------- */
+:root {
+  --paper: #fffaf0;      /* 地の色（floralwhite）。ページ・ヘッダー・カードの地 */
+  --white: #ffffff;      /* 白（濃い色の上の文字・白帯） */
+  --black: #000000;      /* 文字・帯 */
+  --accent: #223a70;     /* アクセント（紺色。申し込みボタン・印・番号） */
+  --accent-dark: #172850; /* 申し込みボタンにマウスを乗せたとき */
+  --gray-bg: #f7f0e1;    /* 区切り用の地の色（地の色より少し濃いクリーム色） */
+  --gray-text: #595959;  /* 補足の文字 */
+  --gray-line: #d4d4d4;  /* 罫線 */
+  --mark: #ffe680;       /* 公開前チェック（要入力・要確認）の目印 */
+
+  /* よくある質問のカードの色
+     チラシと同じ色（オレンジ色の番号）にしたいときは、
+     下の3行を次の値に書きかえます。
+       --qa-paper: #f9f5ea;   --qa-tab: #f6c170;   --qa-tab-text: #000000;   */
+  --qa-paper: #f7f0e1;     /* カードのうしろの地の色 */
+  --qa-tab: #223a70;       /* 番号の札の色 */
+  --qa-tab-text: #ffffff;  /* 番号の文字の色 */
+
+  --mincho: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", "YuMincho",
+            "Noto Serif CJK JP", "Noto Serif JP", "Source Han Serif JP", serif;
+  --gothic: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", "Yu Gothic",
+            "YuGothic", "Noto Sans CJK JP", "Noto Sans JP", Meiryo, sans-serif;
+
+  /* 文字の大きさ（サイト全体で、この4つだけを使います）
+     ページ名・欄の見出し・キャッチコピーなどの大きな文字は、それぞれの場所で決めています */
+  --fs-xs: 0.8125rem;    /* 13px 小さなラベル・注記（パンくず・ふりがな・ページ下の注意書き） */
+  --fs-sm: 0.9375rem;    /* 15px 補足（灰色の説明・表の項目名・ページ下の文字） */
+  --fs-base: 1.0625rem;  /* 17px 本文 */
+  --fs-md: 1.25rem;      /* 20px 小見出し（各項目の見出し）・金額 */
+
+  --container: 66rem;
+  --gutter: clamp(1.25rem, 5vw, 2.5rem);
+  --sec: clamp(4rem, 11vw, 7.5rem);
+  --header-h: 3.5rem;
+  --bar-h: 4.75rem;
+
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* ---------- 2. 土台 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: light;
+  scroll-padding-top: calc(var(--header-h) + 1rem + env(safe-area-inset-top, 0px));
+}
+
+body {
+  margin: 0;
+  padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+  background: var(--paper);
+  color: var(--black);
+  font-family: var(--gothic);
+  font-size: var(--fs-base);
+  line-height: 1.9;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+a:hover { color: var(--accent); }
+
+:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--mincho);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-wrap: balance;
+  word-break: keep-all;      /* 見出しは文節の途中で改行しない（改行してよい位置は HTML の <wbr>） */
+}
+/* data.js から表示する見出しは、通常どおりに改行する */
+.venue__area, .article__title, .method__title { word-break: normal; }
+
+p { margin: 0 0 1.25em; }
+p:last-child { margin-bottom: 0; }
+ul, ol { margin: 0; padding: 0; }
+strong { font-weight: 700; }
+
+[hidden] { display: none !important; }
+/* 途中で改行させない語のかたまり（団体名など） */
+.nobr { display: inline-block; }
+
+.vh {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip {
+  position: absolute; left: 0.5rem; top: -4rem; z-index: 100;
+  padding: 0.6rem 1rem; background: var(--black); color: var(--white);
+  font-weight: 700; text-decoration: none;
+}
+.skip:focus { top: 0.5rem; color: var(--white); }
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+/* ---------- 3. ボタン・リンク ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 3.5rem; padding: 0.8rem 1.5rem;
+  border: 2px solid var(--black); background: var(--paper); color: var(--black);
+  font-family: var(--gothic); font-size: var(--fs-base); font-weight: 700;
+  line-height: 1.4; letter-spacing: 0.06em; text-align: center; text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.btn:hover { background: var(--black); color: var(--white); }
+
+.btn--primary { background: var(--accent); border-color: var(--accent); color: var(--white); }
+.btn--primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--white); }
+
+.btn--white { background: var(--paper); border-color: var(--paper); color: var(--black); }
+.btn--white:hover { background: var(--accent); border-color: var(--paper); color: var(--white); }
+
+.btn--small { min-height: 2.75rem; padding: 0.45rem 1.1rem; font-size: var(--fs-sm); }
+.btn--block { display: flex; width: 100%; }
+
+.more {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+
+/* ---------- 4. ヘッダー・メニュー ---------- */
+.site-header {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
+  background: var(--paper);
+  border-bottom: 1px solid var(--black);
+}
+.site-header__inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  min-height: var(--header-h);
+}
+
+.brand {
+  display: inline-flex; flex-direction: column; justify-content: center;
+  padding-block: 0.4rem; line-height: 1.2; text-decoration: none;
+}
+.brand:hover { color: var(--black); }
+.brand__name { font-family: var(--mincho); font-weight: 600; font-size: 1.25rem; letter-spacing: 0.12em; }
+.brand__en { margin-top: 0.15rem; font-size: 0.625rem; letter-spacing: 0.16em; color: var(--gray-text); }
+
+.header-cta { display: none; }
+
+.menu-btn {
+  display: none; align-items: center; gap: 0.6rem;
+  min-height: 2.75rem; margin-right: -0.25rem; padding: 0 0.25rem 0 0.75rem;
+  border: 0; background: none; color: var(--black);
+  font: inherit; font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.06em; cursor: pointer;
+}
+.js .menu-btn { display: inline-flex; }
+.menu-btn__icon { position: relative; width: 1.5rem; height: 0.75rem; }
+.menu-btn__icon::before, .menu-btn__icon::after {
+  content: ""; position: absolute; left: 0; width: 100%; border-top: 2px solid currentColor;
+  transition: transform 0.15s, top 0.15s;
+}
+.menu-btn__icon::before { top: 0; }
+.menu-btn__icon::after { top: calc(100% - 2px); }
+.menu-btn[aria-expanded="true"] .menu-btn__icon::before { top: calc(50% - 1px); transform: rotate(45deg); }
+.menu-btn[aria-expanded="true"] .menu-btn__icon::after { top: calc(50% - 1px); transform: rotate(-45deg); }
+
+.gnav { border-top: 1px solid var(--gray-line); background: var(--paper); }
+.gnav__list { list-style: none; }
+.gnav__link {
+  display: flex; align-items: center; min-height: 3.5rem;
+  border-bottom: 1px solid var(--gray-line);
+  font-family: var(--mincho); font-weight: 600; font-size: var(--fs-md); letter-spacing: 0.1em;
+  text-decoration: none;
+}
+/* いま開いているページ：navy は黒との差が小さいため、下線も付ける */
+.gnav__link[aria-current="page"] {
+  color: var(--accent);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.45em;
+}
+.gnav__cta { padding-block: 1.5rem 2rem; }
+
+@media (max-width: 61.99rem) {
+  .js .gnav { display: none; }
+  .js .gnav.is-open {
+    display: block; position: absolute; top: 100%; left: 0; right: 0;
+    max-height: calc(100vh - var(--header-h)); max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto; overscroll-behavior: contain;
+    border-bottom: 1px solid var(--black);
+  }
+  body.menu-open { overflow: hidden; }
+}
+
+@media (min-width: 62rem) {
+  body { padding-bottom: 0; }
+  .site-header { position: static; }
+  .site-header__inner { min-height: 5rem; }
+  .brand__name { font-size: 1.5rem; }
+  .brand__en { font-size: 0.6875rem; }
+  .header-cta { display: inline-flex; }
+  .js .menu-btn, .menu-btn { display: none; }
+  .gnav__list { display: flex; justify-content: space-between; gap: 0.5rem; }
+  .gnav__link {
+    position: relative; min-height: 3.25rem; border-bottom: 0;
+    font-family: var(--gothic); font-weight: 700; font-size: var(--fs-sm); letter-spacing: 0.04em;
+  }
+  .gnav__link[aria-current="page"] { color: var(--black); text-decoration: none; }
+  .gnav__link[aria-current="page"]::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 3px solid var(--accent);
+  }
+  .gnav__item--home, .gnav__cta { display: none; }
+}
+
+/* ---------- 5. 公開前チェック（要入力・要確認が残っているときだけ表示） ---------- */
+.precheck {
+  padding: 0.5rem var(--gutter);
+  background: var(--mark); color: var(--black);
+  font-size: var(--fs-xs); font-weight: 700; line-height: 1.6; text-align: center;
+}
+mark.todo {
+  padding: 0 0.15em; background: var(--mark); color: var(--black);
+  font-family: var(--gothic); font-size: 0.875em; font-weight: 700; letter-spacing: 0;
+}
+
+/* ---------- 6. トップページ：ファーストビュー ---------- */
+.hero { padding-block: clamp(1.25rem, 4vw, 3rem) var(--sec); }
+.hero__inner { display: grid; gap: 3.25rem; }
+.hero__stage {
+  position: relative;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(0.875rem, 4vw, 2rem);
+}
+.hero__title {
+  grid-column: 2; grid-row: 1;
+  writing-mode: vertical-rl; white-space: nowrap;
+  font-size: clamp(1.75rem, 7.4vw, 2.375rem); line-height: 1.6; letter-spacing: 0.16em;
+}
+.hero__kicker, .hero__line { display: block; }
+.hero__kicker {
+  margin-left: 0.5rem;
+  font-family: var(--gothic); font-size: var(--fs-xs); font-weight: 700;
+  line-height: 1.9; letter-spacing: 0.14em;
+}
+/* 2行目の小見出し（年中さんから大人まで）：1行目と組にして、間を詰める */
+.hero__kicker--sub { margin-right: -0.3rem; color: var(--accent); }
+.hero__photo { grid-column: 1; grid-row: 1; min-height: 21rem; }
+.hero__seal { position: absolute; left: -0.375rem; bottom: -1.75rem; z-index: 1; }
+.hero__lead { font-size: var(--fs-base); line-height: 2; }
+.hero__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1.75rem; }
+.hero__actions .btn--primary { grid-column: 1 / -1; }
+
+@media (min-width: 62rem) {
+  .hero__inner { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); align-items: end; gap: 4.5rem; }
+  .hero__body { order: -1; padding-bottom: 0.5rem; }
+  .hero__stage { gap: 2.5rem; }
+  .hero__title { font-size: 3rem; }
+  .hero__kicker { margin-left: 0.75rem; font-size: var(--fs-sm); }
+  .hero__photo { min-height: 35rem; }
+  .hero__seal { left: -1.25rem; bottom: -2rem; }
+}
+
+/* 印（今年のテーマ） */
+.seal { display: inline-flex; align-items: flex-end; gap: 0.6rem; margin: 0; }
+.seal__mark {
+  display: inline-block; writing-mode: vertical-rl; white-space: nowrap;
+  padding: 0.6rem 0.45rem 0.45rem;
+  background: var(--accent); color: var(--white);
+  font-family: var(--mincho); font-weight: 600; font-size: 1.3rem; line-height: 1.3; letter-spacing: 0.12em;
+}
+.seal__mark span { display: block; }
+.seal__label { font-size: var(--fs-xs); font-weight: 700; line-height: 1.5; letter-spacing: 0.08em; }
+@media (min-width: 62rem) {
+  .seal__mark { padding: 0.8rem 0.6rem 0.6rem; font-size: 1.6rem; }
+  .seal__label { font-size: var(--fs-xs); }
+}
+
+/* ---------- 7. 写真枠 ---------- */
+.photo { position: relative; margin: 0; overflow: hidden; background: var(--gray-bg); }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo--32 { aspect-ratio: 3 / 2; }
+.photo--169 { aspect-ratio: 16 / 9; }
+.photo--11 { aspect-ratio: 1 / 1; }
+.photo--34 { aspect-ratio: 3 / 4; }
+.photo--wide { aspect-ratio: 3 / 2; }
+@media (min-width: 48rem) { .photo--wide { aspect-ratio: 21 / 9; } }
+
+/* ---------- 8. セクションの骨組み ---------- */
+.sec { padding-block: var(--sec); }
+.sec--gray { background: var(--gray-bg); }
+.sec--flush { padding-block: 0; }
+.sec__head { margin-bottom: clamp(1.75rem, 5vw, 2.5rem); }
+.sec__title { font-size: clamp(1.5rem, 5.4vw, 2rem); letter-spacing: 0.08em; }
+.sec__body > * + * { margin-top: 2rem; }
+.sec__body > p + p { margin-top: 0; }
+
+@media (min-width: 62rem) {
+  .sec__grid { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 3.5rem; }
+  .sec__head { margin-bottom: 0; }
+}
+
+.lead { font-size: var(--fs-base); line-height: 2.05; max-width: 36em; }
+.prose p, .prose li { max-width: 38em; }
+.prose h3 { margin: 2.5rem 0 0.75rem; font-size: var(--fs-md); }
+.prose h3:first-child { margin-top: 0; }
+.prose > h3 + * { margin-top: 0; }
+.prose .plain-list:not(:last-child) { margin-bottom: 1.25em; }
+.note { font-size: var(--fs-sm); color: var(--gray-text); }
+
+.plain-list { list-style: none; }
+.plain-list li { position: relative; padding-left: 1.25em; }
+.plain-list li + li { margin-top: 0.4em; }
+.plain-list li::before {
+  content: ""; position: absolute; left: 0.1em; top: 0.78em;
+  width: 0.4em; height: 0.4em; background: var(--accent);
+}
+
+/* 下層ページの見出し */
+.page-head { padding-block: clamp(2.25rem, 8vw, 4.5rem) clamp(2rem, 6vw, 3.5rem); border-bottom: 1px solid var(--gray-line); }
+.crumb { margin: 0 0 1.25rem; font-size: var(--fs-xs); color: var(--gray-text); }
+.crumb a { color: var(--gray-text); }
+.crumb span { margin-inline: 0.5em; }
+.page-head__title { font-size: clamp(2rem, 8.5vw, 3.25rem); letter-spacing: 0.1em; }
+.page-head__lead { margin: 1.25rem 0 0; max-width: 36em; font-size: var(--fs-base); line-height: 2; }
+
+/* ---------- 9. 理念（縦書きの題字） ---------- */
+.creed { display: grid; border-top: 1px solid var(--black); }
+.creed__item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: start;
+  padding-block: 2rem; border-bottom: 1px solid var(--black);
+}
+.creed__title {
+  grid-column: 2; grid-row: 1;
+  writing-mode: vertical-rl; white-space: nowrap;
+  font-size: clamp(1.6rem, 6.4vw, 2.25rem); line-height: 1.5; letter-spacing: 0.22em;
+}
+.creed__title span { display: block; }
+.creed__body { grid-column: 1; grid-row: 1; }
+.creed__body p { max-width: 30em; }
+.creed__kana { margin: 0 0 0.6rem; font-size: 0.8125rem; letter-spacing: 0.2em; color: var(--gray-text); }
+@media (min-width: 48rem) {
+  .creed__item { gap: 3rem; padding-block: 2.5rem; }
+}
+
+.theme-note { padding: 1.25rem 1.5rem; border-left: 4px solid var(--accent); background: var(--gray-bg); }
+.sec--gray .theme-note { background: var(--paper); }
+.theme-note strong { font-family: var(--mincho); font-size: var(--fs-md); letter-spacing: 0.06em; }
+.theme-note__sub { display: inline-block; margin-top: 0.4rem; font-size: var(--fs-sm); color: var(--gray-text); }
+
+/* 道場理念：大きく見せる一文（存在意義・全力の定義） */
+.statement {
+  margin: 0 0 1rem;
+  font-family: var(--mincho); font-weight: 600;
+  font-size: clamp(1.35rem, 5vw, 1.875rem); line-height: 1.75; letter-spacing: 0.06em;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+/* 理念の中の小見出し（道場の役割・育てたい人間像） */
+.sec__body > .sub-title {
+  margin-top: 3rem; padding-left: 0.75rem; border-left: 3px solid var(--accent);
+  font-family: var(--gothic); font-size: var(--fs-base); font-weight: 700; line-height: 1.5; letter-spacing: 0.1em;
+}
+.sec__body > .sub-title + * { margin-top: 1rem; }
+.pillars__title + p, .pillars__title + .plain-list { margin-top: 0.6rem; }
+/* 道場訓（日本空手協会） */
+.dojokun {
+  list-style: none; padding: 1.25rem 1.5rem;
+  border: 1px solid var(--black); background: var(--paper);
+  font-family: var(--mincho); font-weight: 600; font-size: 1.125rem; line-height: 2; letter-spacing: 0.08em;
+}
+.dojokun li { word-break: keep-all; }
+
+/* ---------- 10. 特徴・三つの力・稽古の三本柱 ---------- */
+.points { display: grid; border-top: 1px solid var(--black); }
+.points__item { padding-block: 1.6rem; border-bottom: 1px solid var(--gray-line); }
+.points__title { margin-bottom: 0.5rem; font-size: var(--fs-md); }
+.points__text { margin: 0; }
+@media (min-width: 48rem) {
+  .points { grid-template-columns: 1fr 1fr; column-gap: 3rem; }
+}
+
+.pillars { display: grid; gap: 2rem; }
+.pillars__item { padding-top: 1.25rem; border-top: 3px solid var(--black); }
+.pillars__title { font-size: var(--fs-md); }
+.pillars__tags { margin: 0.4rem 0 0.8rem; font-size: var(--fs-sm); font-weight: 700; color: var(--accent); }
+.pillars__tags span { display: inline-block; }
+@media (min-width: 48rem) { .pillars { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
+
+.trio { display: grid; gap: 1.75rem; }
+.trio__title { margin-bottom: 0.4rem; font-size: 2rem; letter-spacing: 0.2em; line-height: 1.3; }
+@media (min-width: 48rem) { .trio { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
+
+/* 稽古内容ページ：写真つきの項目 */
+.topic { display: grid; gap: 1.25rem; padding-block: 2rem; border-top: 1px solid var(--gray-line); }
+.topic:first-child { border-top: 1px solid var(--black); }
+.topic__title { font-size: var(--fs-md); letter-spacing: 0.1em; }
+.topic__kana { margin-left: 0.5em; font-family: var(--gothic); font-size: var(--fs-xs); font-weight: 400; letter-spacing: 0.1em; color: var(--gray-text); }
+.topic__text > p { max-width: 38em; }
+@media (min-width: 48rem) {
+  .topic--photo { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem; align-items: start; }
+}
+/* 縦長の写真（形）は、スマートフォンを横にしたときなどに大きくなりすぎないようにする */
+.topic .photo--34 { max-width: 24rem; }
+
+/* ---------- 11. 稽古日・場所 ---------- */
+.venues { display: grid; gap: 1.25rem; }
+@media (min-width: 48rem) { .venues { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.5rem; } }
+.venue { padding: 1.5rem; border: 1px solid var(--black); background: var(--paper); }
+/* 場所の写真（カードの上に、ふちいっぱいに出す）。写真の下の小さな文字は photoCredit */
+.venue__photo { margin: -1.5rem -1.5rem 1.25rem; border-bottom: 1px solid var(--black); }
+.venue__credit { padding: 0.45rem 1.5rem 0.55rem; font-size: var(--fs-xs); line-height: 1.6; color: var(--gray-text); }
+.venue__credit mark.todo { font-size: 1em; }
+.venue__area { font-size: var(--fs-md); letter-spacing: 0.1em; }
+/* 「場所」「日時」「対象」の3段 */
+.venue__info { margin: 1rem 0 0; }
+.venue__row { padding: 0.9rem 0; border-top: 1px solid var(--gray-line); }
+.venue__row:last-child { padding-bottom: 0; }
+.venue__label { margin-bottom: 0.3rem; font-size: var(--fs-xs); font-weight: 700; line-height: 1.5; letter-spacing: 0.1em; color: var(--gray-text); }
+.venue__value { margin: 0; }
+.venue__name, .venue__addr { display: block; }
+.venue__name { font-weight: 700; }
+.venue__sub { display: inline-block; }
+.venue__addr { font-size: var(--fs-sm); color: var(--gray-text); }
+.venue__map { display: inline-block; margin-top: 0.35rem; font-size: var(--fs-sm); font-weight: 700; }
+.venue__note { margin: 0.6rem 0 0; font-size: var(--fs-sm); color: var(--gray-text); }
+.sessions { list-style: none; }
+.sessions__item { position: relative; padding-left: 1.25em; }
+.sessions__item + .sessions__item { margin-top: 0.5rem; }
+.sessions__item::before {
+  content: ""; position: absolute; left: 0.1em; top: 0.78em;
+  width: 0.4em; height: 0.4em; background: var(--accent);
+}
+.sessions__when, .sessions__label { display: block; }
+.sessions__day { margin-right: 0.5em; font-weight: 700; }
+.sessions__time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sessions__label { font-size: var(--fs-sm); line-height: 1.6; color: var(--gray-text); }
+
+.brief { list-style: none; border-top: 1px solid var(--black); }
+.brief__item { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--gray-line); }
+.brief__area { font-family: var(--mincho); font-weight: 600; font-size: var(--fs-md); letter-spacing: 0.08em; }
+
+/* ---------- 12. 料金 ---------- */
+.plans { display: grid; gap: 0.75rem; list-style: none; }
+.plans__item {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  padding: 1.1rem 1.25rem; border: 1px solid var(--black);
+}
+.plans__name { font-weight: 700; }
+.plans__price { font-family: var(--mincho); font-weight: 600; font-size: 1.6rem; line-height: 1.2; white-space: nowrap; }
+.plans__unit { margin-left: 0.2em; font-family: var(--gothic); font-size: 0.8125rem; font-weight: 400; }
+@media (min-width: 48rem) {
+  .plans { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+  .plans__item { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1.5rem; }
+  .plans__price { font-size: 2rem; }
+}
+
+/* 入会案内：「3,500円 / 月4回 〜」「14,000円〜」の大きな金額 */
+.fee-from { margin: 0 0 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em; }
+.fee-from__price { font-family: var(--mincho); font-weight: 600; font-size: var(--fs-md); line-height: 1.2; white-space: nowrap; }
+.fee-from__unit { font-size: var(--fs-base); white-space: nowrap; }
+.kit__title { margin: 0 0 0.75rem; font-size: var(--fs-md); }
+.kit__title + .plain-list { margin-bottom: 1.25rem; }
+.prices { margin: 0; border-top: 1px solid var(--black); }
+.prices__row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1.5rem; align-items: baseline;
+  padding: 1.1rem 0; border-bottom: 1px solid var(--gray-line);
+}
+.prices__name { font-weight: 700; }
+.prices__price { margin: 0; font-family: var(--mincho); font-weight: 600; font-size: var(--fs-md); text-align: right; white-space: nowrap; }
+.prices__note { grid-column: 1 / -1; margin: 0; font-size: var(--fs-sm); color: var(--gray-text); }
+.prices__row--stack { grid-template-columns: minmax(0, 1fr); }
+.prices__row--stack .prices__price { text-align: left; }
+.prices__line { display: block; }
+
+/* 帯の色 */
+.belts { display: grid; gap: 0.6rem; list-style: none; }
+.belts__item { display: grid; grid-template-columns: 4.5em minmax(2rem, 1fr) 8.2em; gap: 0.9rem; align-items: center; }
+.belts__name { font-weight: 700; }
+.belts__bar { height: 0.9rem; border: 1px solid var(--black); background: var(--belt, var(--white)); }
+.belts__kyu { font-size: 0.9375rem; color: var(--gray-text); white-space: nowrap; }
+
+/* ---------- 13. 手順（入会までの流れ など） ---------- */
+.steps { list-style: none; counter-reset: step; border-top: 1px solid var(--black); }
+.steps__item {
+  counter-increment: step;
+  display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0 1rem;
+  padding: 1.5rem 0; border-bottom: 1px solid var(--gray-line);
+}
+.steps__item::before {
+  content: counter(step, cjk-ideographic);
+  grid-row: 1 / span 2;
+  font-family: var(--mincho); font-weight: 600; font-size: 2rem; line-height: 1.25; color: var(--accent);
+}
+.steps__title { font-size: var(--fs-md); }
+.steps__text { grid-column: 2; margin: 0.4rem 0 0; max-width: 36em; }
+
+/* ---------- 14. 概要の表 ---------- */
+.spec { margin: 0; border-top: 1px solid var(--black); }
+.spec__row { display: grid; gap: 0.15rem; padding: 1rem 0; border-bottom: 1px solid var(--gray-line); }
+.spec__row dt { font-size: var(--fs-sm); font-weight: 700; }
+.spec__row dd { margin: 0; }
+@media (min-width: 48rem) { .spec__row { grid-template-columns: 11rem minmax(0, 1fr); gap: 1.5rem; } }
+
+/* 指導者紹介 */
+.profile { display: grid; gap: 1.5rem; }
+.profile__photo { max-width: 14rem; }
+.profile__message { margin-top: 2rem; }
+.spec__gap { display: block; height: 0.6em; }   /* 資格：団体ごとに少し間をあける */
+.profile__label {
+  margin-bottom: 0.75rem; padding-left: 0.75rem; border-left: 3px solid var(--accent);
+  font-family: var(--gothic); font-size: var(--fs-base); font-weight: 700; line-height: 1.5; letter-spacing: 0.1em;
+}
+.profile__message p { max-width: 38em; }
+@media (min-width: 48rem) {
+  .profile { grid-template-columns: 14rem minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .profile .spec__row { grid-template-columns: 5rem minmax(0, 1fr); }
+}
+
+/* ---------- 15. よくある質問（番号つきのカード） ---------- */
+/* 番号・「Q.」「A.」・「◯選」の数字は自動で付きます。色は、いちばん上の「1. 設定」で変えられます。 */
+.sec--qa { background: var(--qa-paper); }
+
+.jump { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 1.5rem; list-style: none; }
+
+.qa-head { margin-bottom: clamp(1.75rem, 5vw, 2.75rem); }
+.qa-head__label, .qa-head__main { display: block; }
+.qa-head__label {
+  width: fit-content; padding: 0.35em 0.9em;
+  background: var(--black); color: var(--white);
+  font-family: var(--gothic); font-size: clamp(0.9375rem, 3.8vw, 1.125rem); font-weight: 700;
+  line-height: 1.6; letter-spacing: 0.08em;
+}
+.qa-head__main { margin-top: 0.75rem; font-size: clamp(1.75rem, 8vw, 3rem); line-height: 1.2; letter-spacing: 0.06em; }
+.qa-head__count { white-space: nowrap; }
+.qa-head__num { font-size: 1.6em; line-height: 1; letter-spacing: 0; }
+
+.qa {
+  --qa-tab-size: 2.75rem;
+  display: grid; gap: 1.25rem; max-width: 46rem;
+  list-style: none; counter-reset: qa;
+}
+.qa__item {
+  counter-increment: qa; position: relative;
+  padding: 0 1.125rem 1.375rem;
+  background: var(--paper); border: 1px solid var(--black);
+}
+.qa__item::before {   /* 番号の札 */
+  content: counter(qa);
+  position: absolute; left: -1px; top: -1px;
+  display: flex; align-items: center; justify-content: center;
+  width: var(--qa-tab-size); height: var(--qa-tab-size);
+  border: 1px solid var(--black);
+  background: var(--qa-tab); color: var(--qa-tab-text);
+  font-family: var(--mincho); font-size: 1.5rem; font-weight: 600; line-height: 1;
+}
+.qa__q {
+  position: relative;
+  min-height: calc(var(--qa-tab-size) - 1px);
+  margin-left: calc(var(--qa-tab-size) - 0.375rem);
+  padding: 0.6rem 0 0 1.55em;
+  font-family: var(--gothic); font-size: var(--fs-md); font-weight: 700;
+  line-height: 1.5; letter-spacing: 0.02em;
+}
+.qa__q::before { content: "Q."; position: absolute; left: 0; top: 0.6rem; }
+/* スマートフォン：イラストの右と下に文章が回りこむ ／ 広い画面：イラストと文章を左右に並べる */
+.qa__body { display: flow-root; margin-top: 0.875rem; }
+.qa__fig { float: left; width: 5.5rem; margin: 0.25rem 0.875rem 0.375rem 0; }
+.qa__fig img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; }
+/* イラストの白い地を、カードの地の色（floralwhite）になじませる */
+.qa__fig img { mix-blend-mode: multiply; }
+.qa__a { font-size: var(--fs-base); line-height: 1.8; }
+.qa__a > * { margin: 0; }
+.qa__a > * + * { margin-top: 0.6em; }
+.qa__a > p:first-child::before { content: "A."; margin-right: 0.3em; color: var(--accent); font-weight: 700; }
+.qa__a .plans { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.qa__a .plans__item { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.7rem 0.9rem; }
+.qa__a .plans__price { font-size: 1.4rem; }
+.qa-foot { margin-top: 2.5rem; }
+
+@media (max-width: 22.4rem) {   /* 幅のせまいスマートフォン */
+  .qa { --qa-tab-size: 2.5rem; }
+  .qa__item { padding: 0 1rem 1.25rem; }
+  .qa__item::before { font-size: 1.375rem; }
+  .qa__q { font-size: var(--fs-base); }
+  .qa__fig { width: 4.75rem; }
+}
+@media (min-width: 30rem) {
+  .qa__body { display: flex; align-items: flex-start; gap: 1.125rem; }
+  .qa__fig { float: none; flex: none; width: 6.5rem; margin: 0.2rem 0 0; }
+  .qa__a { flex: 1; min-width: 0; }
+}
+@media (min-width: 62rem) {
+  .qa { --qa-tab-size: 3.25rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 2rem; max-width: none; }
+  .qa__item { padding: 0 1.5rem 1.75rem; }
+  .qa__item::before { font-size: 1.75rem; }
+  .qa__q { margin-left: calc(var(--qa-tab-size) - 0.625rem); padding-top: 0.75rem; font-size: var(--fs-md); }
+  .qa__q::before { top: 0.75rem; }
+  .qa__body { gap: 1.25rem; margin-top: 1rem; }
+  .qa__fig { width: 7.25rem; }
+}
+
+/* ---------- 16. お知らせ（大会の結果も） ---------- */
+.news { list-style: none; border-top: 1px solid var(--black); }
+.news__item { border-bottom: 1px solid var(--gray-line); }
+.news__link {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.9rem; align-items: center;
+  padding: 1.1rem 0; text-decoration: none;
+}
+.news__date { font-size: var(--fs-sm); color: var(--gray-text); font-variant-numeric: tabular-nums; }
+.news__cat {
+  justify-self: start; padding: 0 0.6em; border: 1px solid currentColor;
+  font-size: var(--fs-xs); font-weight: 700; line-height: 1.8;
+}
+.news__title { grid-column: 1 / -1; font-weight: 700; }
+
+.article { padding-block: 2rem 2.25rem; border-bottom: 1px solid var(--gray-line); }
+.article:first-child { border-top: 1px solid var(--black); }
+.article__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-bottom: 0.6rem; }
+.article__title { font-size: var(--fs-md); }
+/* 写真（大会の記事など）。切り取らずに出し、縦長の写真は高さを抑えて小さめに出す */
+.article__photo { margin: 1.25rem 0 0; }
+.article__photo img { max-height: 36rem; }
+.article__body { margin-top: 1rem; }
+/* 文は1文ずつ改行して書くことが多いので、段落の間をせまくする */
+.article__body p, .article__note p { max-width: 38em; margin-bottom: 0.55em; text-wrap: pretty; }
+.article__body p:last-child, .article__note p:last-child { margin-bottom: 0; }
+/* 大会結果 */
+.article__results { margin-top: 1.5rem; padding: 1.1rem 1.25rem 1.25rem; background: var(--gray-bg); }
+.article__label { margin: 0 0 0.6rem; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.12em; color: var(--accent); }
+.article__group { margin: 0.8rem 0 0.2rem; font-size: var(--fs-sm); font-weight: 700; }
+.article__label + .article__group { margin-top: 0; }
+.article__note { margin-top: 1.25rem; }
+.article__link { margin-top: 1rem; }
+
+/* ---------- 17. お問い合わせ ---------- */
+.methods { display: grid; gap: 1.25rem; }
+@media (min-width: 48rem) { .methods { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); } }
+.method { display: flex; flex-direction: column; padding: 1.5rem; border: 1px solid var(--black); }
+.method--main { border-width: 3px; }
+.method__title { font-size: var(--fs-md); }
+.method__text { margin: 0.5rem 0 1.25rem; flex: 1; }
+
+/* ---------- 18. 黒い帯（見学・体験の案内） ---------- */
+.band { padding-block: clamp(3.5rem, 10vw, 6rem); background: var(--black); color: var(--white); }
+.band__title { font-size: clamp(1.6rem, 6.4vw, 2.5rem); letter-spacing: 0.12em; }
+.band__text { margin: 1.25rem 0 2rem; max-width: 32em; }
+.band .btn { min-width: min(100%, 20rem); }
+.band :focus-visible { outline-color: var(--white); }
+
+/* ---------- 19. フッター ---------- */
+.site-footer { padding-block: 3rem 2rem; border-top: 1px solid var(--black); font-size: var(--fs-sm); }
+.site-footer__inner { display: grid; gap: 2rem; }
+.site-footer__meta { margin: 1rem 0 0; color: var(--gray-text); line-height: 1.8; }
+/* SNS（Instagram・Facebook）のリンク。ページ下部と、お問い合わせのページで使う */
+.sns { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0.5rem 0 0; list-style: none; }
+.sns__link { display: inline-flex; align-items: center; gap: 1rem; min-height: 2.75rem; font-weight: 700; }
+/* マーク：32px（Instagram のマークは 29px 以上）。マークと文字の間は、マークの半分以上あける */
+.sns__icon { flex: none; width: 2rem; height: 2rem; object-fit: contain; }
+/* ページ下：マークだけのリンク（押しやすいように 44px の四角） */
+.sns__link--icon { justify-content: center; min-width: 2.75rem; }
+.sns__link--icon:hover { opacity: 0.75; }
+.sns--buttons { gap: 0.75rem; margin-top: 1.5rem; }
+.sns--buttons .sns__link { min-width: 12rem; }
+.site-footer__nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; list-style: none; }
+.site-footer__nav a { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+.site-footer__nav a:hover { text-decoration: underline; }
+.site-footer__legal { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--gray-line); font-size: var(--fs-xs); color: var(--gray-text); }
+.site-footer__legal p { margin-bottom: 0.5em; }
+@media (min-width: 48rem) {
+  .site-footer__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4rem; }
+  .site-footer__nav { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---------- 20. 画面下の申し込みボタン（スマートフォン） ---------- */
+.cta-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  padding: 0.6rem max(var(--gutter), env(safe-area-inset-right, 0px)) calc(0.6rem + env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left, 0px));
+  background: var(--paper); border-top: 1px solid var(--black);
+  transition: transform 0.2s, visibility 0s;
+}
+/* 同じ申し込みボタンが画面内に見えている間は、重ならないように下へ隠す */
+.cta-bar.is-away { transform: translateY(110%); visibility: hidden; transition: transform 0.2s, visibility 0s 0.2s; }
+.page-contact { padding-bottom: 0; }
+.page-contact .cta-bar { display: none; }
+@media (min-width: 62rem) { .cta-bar { display: none; } }
+
+/* ---------- 21. 動きを減らす設定・印刷 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+}
+@media print {
+  .site-header, .cta-bar, .band, .precheck, .skip { display: none !important; }
+  body { padding-bottom: 0; font-size: 11pt; }
+}

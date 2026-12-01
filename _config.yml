@@ -1,0 +1,4 @@
+# GitHub Pages の設定（編集不要）
+# README.md（更新マニュアル）を、公開サイトのページとして出さないための指定です。
+exclude:
+  - README.md
