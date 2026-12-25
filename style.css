@@ -850,3 +850,31 @@ mark.todo {
   .xmas-lights::before, .xmas-lights::after { animation: none; opacity: 0.6; }
   .xmas .xmas-snow { display: none; }
 }
+
+/* ---------- 18. 季節の飾り（お正月） ----------
+   index.html の <head> の短いスクリプトが、2026年12月26日〜2027年1月15日の間だけ <html> に ny を付けます。
+   1月1日からは ny-jan も付いて、ひとことの文が変わります（README 4-8）。 */
+.ny-note, .ny-sensei { display: none; }
+
+/* いちばん上のひとこと */
+.ny .ny-note {
+  display: block; padding: 0.45rem 1rem; background: var(--accent-dark); color: #fffaf0;
+  font-size: var(--fs-sm); line-height: 1.6; text-align: center;
+}
+.ny-note p { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.5em; margin: 0; }
+.ny-note b { font-family: var(--mincho); font-weight: 600; letter-spacing: 0.06em; }
+.ny-note__jan b { letter-spacing: 0.3em; text-indent: 0.3em; }
+.ny-note .ny-note__jan, .ny-jan .ny-note .ny-note__dec { display: none; }
+.ny-jan .ny-note .ny-note__jan { display: flex; }
+@media (max-width: 37.5rem) { .ny-note b { flex: 0 0 100%; } }
+
+/* ひつじ先生と印：見出しの下の、空いている場所に置く */
+.ny .ny-sensei { display: block; position: absolute; right: 0; bottom: -1.9rem; width: 9.2rem; pointer-events: none; }
+.ny-sensei img { display: block; width: 76%; height: auto; margin-left: 5%; }
+.ny-sensei svg { position: absolute; right: 0; bottom: 0.1rem; width: 15.5%; height: auto; }
+@media (max-width: 23.4rem) { .ny .ny-sensei { width: 8.3rem; } }
+@media (max-width: 22.4rem) { .ny .ny-sensei { bottom: -0.35rem; width: 7.4rem; } }
+/* 見出しの文字が大きくなる幅では、写真を少し高くして、ひつじの場所を空ける */
+@media (min-width: 25.5rem) and (max-width: 27.99rem) { .ny .hero__photo { min-height: 23rem; } }
+@media (min-width: 28rem) and (max-width: 61.99rem) { .ny .hero__photo { min-height: 27.5rem; } }
+@media (min-width: 62rem) { .ny .ny-sensei { bottom: -2rem; width: 13.75rem; } }
