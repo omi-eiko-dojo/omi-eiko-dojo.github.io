@@ -5,6 +5,7 @@
    ・このファイルは「見た目」を決めています。色を変えたいときは、すぐ下の
      「1. 設定」の値を変えるだけで、サイト全体に反映されます。
    ・いまの配色：地の色は floralwhite（#fffaf0）、アクセントは紺色（#223a70）。
+     申し込みボタンだけは、目立つように山吹色（#f2b632）です（README 6「サイトの色を変える」）。
    ・外部フォントや外部CSSは読み込んでいません（端末に入っている明朝体・
      ゴシック体を使うため、表示が速く、費用も発生しません）。
    ========================================================================== */
@@ -14,8 +15,11 @@
   --paper: #fffaf0;      /* 地の色（floralwhite）。ページ・ヘッダー・カードの地 */
   --white: #ffffff;      /* 白（濃い色の上の文字・白帯） */
   --black: #000000;      /* 文字・帯 */
-  --accent: #223a70;     /* アクセント（紺色。申し込みボタン・印・番号） */
-  --accent-dark: #172850; /* 申し込みボタンにマウスを乗せたとき */
+  --accent: #223a70;     /* アクセント（紺色。印・番号・アイコンの地） */
+  --accent-dark: #172850; /* 濃い紺（申し込みボタンの文字とふち） */
+  --cta: #f2b632;        /* 申し込みボタンの色（山吹色）。アイコンの差し色にも使います */
+  --cta-hover: #ffc94d;  /* 申し込みボタンにマウスを乗せたとき */
+  --cta-text: #172850;   /* 申し込みボタンの文字の色 */
   --gray-bg: #f7f0e1;    /* 区切り用の地の色（地の色より少し濃いクリーム色） */
   --gray-text: #595959;  /* 補足の文字 */
   --gray-line: #d4d4d4;  /* 罫線 */
@@ -100,7 +104,7 @@ strong { font-weight: 700; }
 
 [hidden] { display: none !important; }
 /* 途中で改行させない語のかたまり（団体名など） */
-.nobr { display: inline-block; }
+.nobr { display: inline-block; white-space: pre-wrap; }
 
 .vh {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
@@ -134,13 +138,26 @@ strong { font-weight: 700; }
 }
 .btn:hover { background: var(--black); color: var(--white); }
 
-.btn--primary { background: var(--accent); border-color: var(--accent); color: var(--white); }
-.btn--primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--white); }
-
-.btn--white { background: var(--paper); border-color: var(--paper); color: var(--black); }
-.btn--white:hover { background: var(--accent); border-color: var(--paper); color: var(--white); }
+/* 申し込みボタン：この色（山吹色）は、申し込みのボタンだけに使います */
+.btn--primary {
+  gap: 0.7em;
+  background: var(--cta); border-color: var(--cta-text); color: var(--cta-text);
+  box-shadow: 0 4px 0 var(--cta-text);
+  transition: background-color 0.15s, transform 0.1s, box-shadow 0.1s;
+}
+.btn--primary::after {   /* 右向きの矢印 */
+  content: ""; flex: none; width: 0.5em; height: 0.5em; margin-left: -0.15em;
+  border-top: 3px solid currentColor; border-right: 3px solid currentColor; transform: rotate(45deg);
+}
+.btn--primary:hover { background: var(--cta-hover); color: var(--cta-text); }
+.btn--primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cta-text); }
+/* 大きいボタン（トップページのいちばん上、黒い帯、申し込みフォーム） */
+.btn--large { min-height: 4.25rem; padding-inline: 1.25rem; font-size: var(--fs-md); }
+@media (max-width: 22.4rem) { .btn--large { font-size: var(--fs-base); } .btn--primary { padding-inline: 0.6rem; } }
+.cta-note { margin: 0.95rem 0 0; font-size: var(--fs-sm); line-height: 1.7; text-align: center; }
 
 .btn--small { min-height: 2.75rem; padding: 0.45rem 1.1rem; font-size: var(--fs-sm); }
+.btn--primary.btn--small { box-shadow: 0 3px 0 var(--cta-text); }
 .btn--block { display: flex; width: 100%; }
 
 .more {
@@ -268,13 +285,18 @@ mark.todo {
 .hero__kicker--sub { margin-right: -0.3rem; color: var(--accent); }
 .hero__photo { grid-column: 1; grid-row: 1; min-height: 21rem; }
 .hero__seal { position: absolute; left: -0.375rem; bottom: -1.75rem; z-index: 1; }
+/* スマートフォン：申し込みボタン → 稽古日・道場について → 文章 の順 */
+.hero__body { display: grid; gap: 1rem; }
+.hero__more { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.hero__more .btn { padding-inline: 0.5rem; }
+.hero__text { margin-top: 1.25rem; }
 .hero__lead { font-size: var(--fs-base); line-height: 2; }
-.hero__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1.75rem; }
-.hero__actions .btn--primary { grid-column: 1 / -1; }
 
 @media (min-width: 62rem) {
   .hero__inner { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); align-items: end; gap: 4.5rem; }
   .hero__body { order: -1; padding-bottom: 0.5rem; }
+  /* 広い画面：文章 → 申し込みボタン → 稽古日・道場について の順 */
+  .hero__text { order: -1; margin: 0 0 0.75rem; }
   .hero__stage { gap: 2.5rem; }
   .hero__title { font-size: 3rem; }
   .hero__kicker { margin-left: 0.75rem; font-size: var(--fs-sm); }
@@ -313,6 +335,9 @@ mark.todo {
 .sec--flush { padding-block: 0; }
 .sec__head { margin-bottom: clamp(1.75rem, 5vw, 2.5rem); }
 .sec__title { font-size: clamp(1.5rem, 5.4vw, 2rem); letter-spacing: 0.08em; }
+.sec__lead { margin: 0.9rem 0 0; }
+/* 見出しを左に置かず、上に置く欄（特徴・保護者の声） */
+.container > .sec__head { margin-bottom: clamp(1.75rem, 4vw, 2.5rem); }
 .sec__body > * + * { margin-top: 2rem; }
 .sec__body > p + p { margin-top: 0; }
 
@@ -343,7 +368,7 @@ mark.todo {
 .crumb a { color: var(--gray-text); }
 .crumb span { margin-inline: 0.5em; }
 .page-head__title { font-size: clamp(2rem, 8.5vw, 3.25rem); letter-spacing: 0.1em; }
-.page-head__lead { margin: 1.25rem 0 0; max-width: 36em; font-size: var(--fs-base); line-height: 2; }
+.page-head__lead { margin: 1.25rem 0 0; max-width: 36em; font-size: var(--fs-base); line-height: 2; text-wrap: pretty; }
 
 /* ---------- 9. 理念（縦書きの題字） ---------- */
 .creed { display: grid; border-top: 1px solid var(--black); }
@@ -400,6 +425,36 @@ mark.todo {
   .points { grid-template-columns: 1fr 1fr; column-gap: 3rem; }
 }
 
+/* トップページの特徴：アイコン＋短い文 */
+.features { display: grid; gap: 1rem; list-style: none; }
+.features__item {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1.1rem; align-items: center;
+  padding: 0 1.25rem 1.2rem 0; background: var(--paper); border: 1px solid var(--black);
+}
+.features__tile { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; background: var(--accent); }
+.features__icon { display: block; width: 2.9rem; height: 2.9rem; overflow: visible; }
+.features__icon .f-l, .features__icon .f-g { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.features__icon .f-l { stroke: var(--paper); }
+.features__icon .f-g { stroke: var(--cta); }
+.features__icon .f-gf { fill: var(--cta); }
+.features__title { font-size: var(--fs-md); line-height: 1.45; }
+.features__text { grid-column: 1 / -1; margin: 0.9rem 0 0 1.25rem; line-height: 1.8; text-wrap: pretty; }
+@media (min-width: 40rem) { .features { grid-template-columns: 1fr 1fr; } .features__item { align-content: start; } }
+@media (min-width: 62rem) {
+  .features { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .features__item { padding: 0 1.5rem 1.6rem 0; }
+  .features__tile { width: 5.5rem; height: 5.5rem; }
+  .features__icon { width: 3.5rem; height: 3.5rem; }
+  .features__text { margin: 1.1rem 0 0 1.5rem; }
+}
+
+/* 保護者の声 */
+.voices { display: grid; gap: 1.25rem; list-style: none; }
+.voices__item { padding: 1.5rem; border: 1px solid var(--black); background: var(--paper); }
+.voices__text { margin: 0; }
+.voices__who { margin: 0.75rem 0 0; font-size: var(--fs-sm); color: var(--gray-text); }
+@media (min-width: 48rem) { .voices { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); } }
+
 .pillars { display: grid; gap: 2rem; }
 .pillars__item { padding-top: 1.25rem; border-top: 3px solid var(--black); }
 .pillars__title { font-size: var(--fs-md); }
@@ -444,6 +499,14 @@ mark.todo {
 .venue__addr { font-size: var(--fs-sm); color: var(--gray-text); }
 .venue__map { display: inline-block; margin-top: 0.35rem; font-size: var(--fs-sm); font-weight: 700; }
 .venue__note { margin: 0.6rem 0 0; font-size: var(--fs-sm); color: var(--gray-text); }
+/* 場所の写真（2枚目から。入口・館内など）。data.js の photos */
+.venue__more { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1.25rem 0 0; list-style: none; }
+.venue__more figure { margin: 0; }
+.venue__more figcaption { margin-top: 0.3rem; font-size: var(--fs-xs); line-height: 1.5; color: var(--gray-text); }
+/* 見学・無料体験の日の案内（稽古日・場所のページ） */
+.trial-line { margin-top: 1.5rem; padding: 1.1rem 1.25rem; border-left: 4px solid var(--cta); background: var(--gray-bg); }
+.trial-line strong, .trial-line a { display: block; width: fit-content; }
+.trial-line a { margin-top: 0.35rem; font-weight: 700; }
 .sessions { list-style: none; }
 .sessions__item { position: relative; padding-left: 1.25em; }
 .sessions__item + .sessions__item { margin-top: 0.5rem; }
@@ -658,6 +721,14 @@ mark.todo {
 @media (min-width: 48rem) { .methods { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); } }
 .method { display: flex; flex-direction: column; padding: 1.5rem; border: 1px solid var(--black); }
 .method--main { border-width: 3px; }
+/* 申し込みフォーム：ボタンのすぐ下に、体験できる日・持ち物・返信の目安 */
+.method__facts { margin: 1.5rem 0 0; }
+.method__fact { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 0 0.75rem; padding: 0.7rem 0; border-top: 1px solid var(--gray-line); line-height: 1.7; }
+.method__fact dt { font-size: var(--fs-sm); font-weight: 700; }
+.method__fact dd { margin: 0; }
+.method__title + .btn { margin-top: 1rem; }
+.sec--form { padding-top: clamp(1.5rem, 5vw, 2.5rem); }
+.sec--form .methods { max-width: 44rem; }
 .method__title { font-size: var(--fs-md); }
 .method__text { margin: 0.5rem 0 1.25rem; flex: 1; }
 
@@ -703,7 +774,11 @@ mark.todo {
 .cta-bar.is-away { transform: translateY(110%); visibility: hidden; transition: transform 0.2s, visibility 0s 0.2s; }
 .page-contact { padding-bottom: 0; }
 .page-contact .cta-bar { display: none; }
-@media (min-width: 62rem) { .cta-bar { display: none; } }
+/* 広い画面：右下に浮かせて出す */
+@media (min-width: 62rem) {
+  .cta-bar { left: auto; right: 1.25rem; bottom: 1.25rem; padding: 0; background: none; border: 0; }
+  .cta-bar .btn { min-height: 3.25rem; padding: 0.6rem 1.25rem; font-size: var(--fs-sm); }
+}
 
 /* ---------- 21. 動きを減らす設定・印刷 ---------- */
 @media (prefers-reduced-motion: reduce) {

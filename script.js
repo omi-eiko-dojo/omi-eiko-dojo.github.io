@@ -4,7 +4,7 @@
    ふだんの更新では、このファイルは編集しません（更新は data.js だけ）。
    このファイルの役割：
      1. スマートフォンのメニューの開閉
-     2. data.js の内容（お知らせ・大会の結果・稽古日・料金・連絡先・テーマ）を各ページに表示
+     2. data.js の内容（お知らせ・大会の結果・稽古日・料金・連絡先・テーマ・保護者の声）を各ページに表示
      3. 公開前チェック（「【要入力】」「【要確認】」が残っていたら黄色で知らせる）
    外部のサービスやライブラリは使っていません。
    ===================================================================== */
@@ -52,6 +52,12 @@
     });
   }
   function externalLink(a) { a.target = '_blank'; a.rel = 'noopener'; }
+  // 「・」「、」のあと、「（」の前、空白のところだけで改行し、語や時刻の途中では改行しない（体験の案内で使う）
+  function keepWords(node, text) {
+    var parts = str(text).replace(/([・、 ])/g, '$1\n').replace(/（/g, '\n（').split('\n');
+    parts.forEach(function (part) { if (part) node.appendChild(el('span', 'nobr', part)); });
+    return node;
+  }
   function show(key, visible) {
     $$('[data-dojo-show="' + key + '"]').forEach(function (node) { node.hidden = !visible; });
   }
@@ -110,7 +116,7 @@
       });
       ctaBar.classList.toggle('is-away', seen.length > 0);
     }, { threshold: 0.6 });
-    $$('.hero__actions .btn--primary, .band .btn, .gnav__cta .btn').forEach(function (btn) { observer.observe(btn); });
+    $$('.header-cta, .hero__cta .btn, .band .btn, .gnav__cta .btn').forEach(function (btn) { observer.observe(btn); });
   }
 
   // よくある質問のカード：質問の数を数える／イラストのファイルがないカードは、イラストの枠を隠す
@@ -152,8 +158,8 @@
       {
         value: c.formUrl, kind: 'url',
         title: '申し込みフォーム',
-        text: '見学・無料体験のお申し込みと、入会についてのご質問は、こちらのフォームからお送りください。',
-        label: '申し込みフォームを開く'
+        text: '',
+        label: 'フォームを開く'
       },
       {
         value: c.lineUrl, kind: 'url',
@@ -169,6 +175,14 @@
       }
     ];
 
+    // 申し込みボタンの下に出す案内（書かれているものだけ）
+    var facts = [
+      ['体験の費用', '無料です'],
+      ['体験できる日', c.trialDays],
+      ['持ち物', c.trialBring],
+      ['お返事', c.replyNote ? str(c.replyNote).replace(/お返事します。?$/, 'メールでお返事します') : '']
+    ].filter(function (f) { return str(f[1]) !== ''; });
+
     fill('contact', function (box) {
       clear(box);
       var count = 0;
@@ -177,7 +191,7 @@
         if (value === '') return;
         var card = el('div', 'method' + (count === 0 ? ' method--main' : ''));
         card.appendChild(el('h3', 'method__title', m.title));
-        card.appendChild(el('p', 'method__text', m.text));
+        if (m.text) card.appendChild(el('p', 'method__text', m.text));
 
         var valid = m.kind === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) : isHttpUrl(value);
         if (isPending(value)) {
@@ -185,7 +199,7 @@
         } else if (!valid) {
           card.appendChild(el('p', 'note', '【要確認：' + (m.kind === 'email' ? 'メールアドレス' : 'URL') + 'の書き方（data.js の contact）】'));
         } else {
-          var a = el('a', 'btn btn--block' + (count === 0 ? ' btn--primary' : ''), m.label);
+          var a = el('a', 'btn btn--block' + (count === 0 ? ' btn--primary btn--large' : ''), m.label);
           if (m.kind === 'email') {
             a.href = 'mailto:' + value;
             card.appendChild(a);
@@ -195,6 +209,16 @@
             externalLink(a);
             card.appendChild(a);
           }
+        }
+        if (count === 0 && facts.length) {
+          var dl = el('dl', 'method__facts');
+          facts.forEach(function (f) {
+            var row = el('div', 'method__fact');
+            row.appendChild(el('dt', '', f[0]));
+            row.appendChild(keepWords(el('dd'), f[1]));
+            dl.appendChild(row);
+          });
+          card.appendChild(dl);
         }
         box.appendChild(card);
         count += 1;
@@ -208,6 +232,14 @@
       var note = str(c.replyNote);
       if (note === '') { node.hidden = true; return; }
       node.textContent = note;
+    });
+
+    // 稽古日・場所のページ：体験できる日
+    show('trial', str(c.trialDays) !== '');
+    fill('trial-days', function (node) {
+      if (str(c.trialDays) === '') return;
+      clear(node);
+      keepWords(node, c.trialDays);
     });
   }
 
@@ -353,6 +385,28 @@
         if (str(v.target)) venueRow(dl, '対象').textContent = str(v.target);
 
         if (dl.childNodes.length) card.appendChild(dl);
+
+        // 2枚目からの写真（入口・館内など）
+        var more = list(v.photos).filter(function (p) { return p && isFilled(p.file); });
+        if (more.length) {
+          var gallery = el('ul', 'venue__more');
+          more.forEach(function (p) {
+            var item = el('li');
+            var fig2 = el('figure');
+            var frame2 = el('div', 'photo photo--32');
+            var img2 = doc.createElement('img');
+            img2.alt = '';   // 説明は下の文字で伝わる
+            img2.loading = 'lazy';
+            img2.addEventListener('error', function () { item.hidden = true; });
+            img2.src = str(p.file);
+            frame2.appendChild(img2);
+            fig2.appendChild(frame2);
+            if (str(p.text)) fig2.appendChild(el('figcaption', '', p.text));
+            item.appendChild(fig2);
+            gallery.appendChild(item);
+          });
+          card.appendChild(gallery);
+        }
         box.appendChild(card);
       });
     });
@@ -552,6 +606,21 @@
     });
   }
 
+  // 保護者の声（トップページ）。1件もないときは、欄ごと出さない
+  function renderVoices() {
+    var voices = list(D.voices).filter(function (v) { return v && isFilled(v.text); });
+    show('voices', voices.length > 0);
+    fill('voices', function (ul) {
+      clear(ul);
+      voices.forEach(function (v) {
+        var li = el('li', 'voices__item');
+        li.appendChild(el('p', 'voices__text', v.text));
+        if (str(v.who)) li.appendChild(el('p', 'voices__who', v.who));
+        ul.appendChild(li);
+      });
+    });
+  }
+
   /* ---------- 3. 公開前チェック ---------- */
   var TODO_ONE = /【要(?:入力|確認)[^】]*】/;
   var banner = null;
@@ -621,7 +690,7 @@
 
   var extra = [];
   if (D) {
-    [renderTheme, renderContact, renderSns, renderSchedule, renderFees, renderNews].forEach(function (fn) {
+    [renderTheme, renderContact, renderSns, renderSchedule, renderFees, renderNews, renderVoices].forEach(function (fn) {
       try { fn(); } catch (e) { if (window.console) console.error('[dojo]', e); }
     });
   } else {
